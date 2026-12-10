@@ -283,6 +283,29 @@
   /* upload kit rows reuse cap-row */
   footer-space { display: none; }
 
+  /* undo/redo buttons + project list */
+  .top-undo { display: flex; gap: 4px; align-items: center; }
+  .top-undo button { background: transparent; border: none; color: var(--dim); padding: 6px; border-radius: 8px; }
+  .top-undo button:hover:not(:disabled) { background: var(--card2); color: var(--text); }
+  .top-undo button:disabled { opacity: .25; cursor: not-allowed; }
+  .top-undo button svg { width: 16px; height: 16px; }
+  .proj-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .proj-row { display: flex; align-items: center; gap: 10px; background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .proj-row .nm { flex: 1; font-weight: 600; font-size: .84rem; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .proj-row .nm:hover { color: var(--pink); }
+  .proj-row .dt { color: var(--dim); font-size: .7rem; white-space: nowrap; }
+  .proj-row .x { background: none; border: none; color: var(--dim); cursor: pointer; font-weight: 700; padding: 2px 4px; border-radius: 6px; }
+  .proj-row .x:hover { color: var(--err); }
+  .proj-empty { color: var(--dim); font-size: .8rem; margin-top: 8px; }
+
+  /* toast stack (top-right, for saves/exports/etc) */
+  #toastStack { position: fixed; top: 14px; right: 14px; z-index: 500; display: flex; flex-direction: column; gap: 8px; max-width: 300px; pointer-events: none; }
+  .toast { background: var(--card); border: 1px solid var(--line-strong); border-radius: 12px; padding: 10px 14px; font-size: .8rem; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.55); animation: toastIn .25s cubic-bezier(.2,.8,.2,1); pointer-events: auto; }
+  .toast.ok { border-color: rgba(52,211,153,.5); color: var(--green); }
+  .toast.err { border-color: rgba(248,113,113,.5); color: var(--err); }
+  .toast.info { border-color: rgba(139,92,246,.4); color: #c4b5fd; }
+  @keyframes toastIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+
   /* ═══ HOME / MAIN MENU (capcut-style landing) ═══ */
   .home[hidden], .app[hidden] { display: none !important; }
   .home {
@@ -444,11 +467,278 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
+
+  /* ═══════════════════════════════════════════════════════════════
+     v4 — tighter editor UI. calmer palette, no neon chrome, fixed
+     overflow at every width, new caption style board.
+     ═══════════════════════════════════════════════════════════════ */
+  :root {
+    --bg: #08080b; --card: #101014; --card2: #16161c; --card3: #1d1d25;
+    --line: rgba(255,255,255,.07); --line-strong: rgba(255,255,255,.14);
+    --text: #f1f1f4; --dim: #8e8e9b;
+    --accent: #8b5cf6; --accent-soft: #c4b5fd;
+    --grad: linear-gradient(180deg, #8b5cf6, #7c3aed);
+    --rail-w: 200px; --insp-w: 268px; --tl-h: 248px;
+  }
+  body {
+    background: var(--bg); background-image: none;
+    height: 100dvh; font-size: 14px; letter-spacing: -.005em;
+    -webkit-font-smoothing: antialiased;
+  }
+  .topbar, .main, .left, .center, .inspector, .stage, .card, .panelwrap,
+  .home-main, .home-side, .home-view, .timeline, .tl-scroll { min-width: 0; }
+  .hint, .err, .ok, label, .card h4, .tool-card .d, .big-tool .d { overflow-wrap: anywhere; }
+
+  /* top bar */
+  .topbar { gap: 10px; padding: 8px 12px; background: #0c0c10; }
+  .logo {
+    font-size: .9rem; font-weight: 800; letter-spacing: .01em; color: var(--text);
+    background: none; -webkit-background-clip: initial; background-clip: initial;
+    -webkit-text-fill-color: currentColor; white-space: nowrap; flex-shrink: 0;
+  }
+  .logo:hover { color: var(--accent-soft); filter: none; }
+  .top-mid { gap: 6px; justify-content: flex-start; flex-wrap: nowrap; overflow: hidden; }
+  .badge {
+    border: 1px solid var(--line); background: #14141a; color: var(--dim);
+    font-weight: 500; font-size: .71rem; padding: 5px 10px; border-radius: 7px;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: inline-flex;
+  }
+  .badge.blue { border-color: var(--line); background: #14141a; color: var(--dim); }
+  .badge svg { flex-shrink: 0; }
+  .mode-switch { border-radius: 9px; padding: 3px; background: #14141a; border-color: var(--line); flex-shrink: 0; }
+  .mode-switch button { border-radius: 7px; font-weight: 600; font-size: .78rem; padding: 6px 12px; color: var(--dim); }
+  .mode-switch button.active { background: #26262f; color: #fff; }
+  .top-undo button svg { width: 15px; height: 15px; }
+  .topbar .btn { border-radius: 8px; font-weight: 600; flex-shrink: 0; }
+
+  /* rail */
+  .left { width: var(--rail-w); background: #0b0b0f; }
+  .rail { padding: 8px; gap: 2px; }
+  .rail button { gap: 9px; padding: 8px 10px; border-radius: 8px; font-size: .82rem; font-weight: 500; }
+  .rail button svg { width: 16px; height: 16px; }
+  .rail button:hover:not(:disabled):not(.active) { background: #15151b; color: var(--text); }
+  .rail button.active { background: rgba(139,92,246,.13); color: #eae5ff; box-shadow: inset 2px 0 0 var(--accent); }
+  .panelwrap {
+    padding: 12px 12px 28px; scrollbar-width: thin; scrollbar-color: #2a2a35 transparent;
+    overscroll-behavior: contain;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent);
+  }
+  #vidBlock .st-wave { display: block; height: 100%; }
+  .panel.active { animation: none; }
+
+  /* cards + controls */
+  .card { border-radius: 10px; padding: 13px; background: #101014; }
+  .card + .card { margin-top: 10px; }
+  .card h4 { font-size: .68rem; letter-spacing: .09em; color: #7c7c8a; margin-bottom: 10px; }
+  label { font-size: .66rem; letter-spacing: .07em; margin: 11px 0 5px; color: #85858f; }
+  select, .yt-row input, .modal input[type="text"], .modal input[type="password"] { border-radius: 8px; background: #14141a; font-size: .82rem; }
+  .check { font-size: .79rem; font-weight: 400; color: #cfcfd8; align-items: flex-start; line-height: 1.35; text-transform: none; letter-spacing: 0; }
+  .check input { margin-top: 2px; }
+  .tool-card, .big-tool, .step { color: var(--text); }
+  .tool-card .t, .big-tool .t, .step .t { color: var(--text); }
+  .tool-card .d, .big-tool .d, .step .d { color: #8f8f9c; }
+  .big-tool .t, .big-tool .d, .big-tool .go, .ex-note .t, .ex-note .d { display: block; }
+  .mobile-only, .rail .rail-close { display: none; }
+  .btn { border-radius: 8px; padding: 9px 14px; font-size: .8rem; font-weight: 600; background: var(--accent); transition: background .15s, border-color .15s; }
+  .btn:hover:not(:disabled) { background: #7c3aed; filter: none; transform: none; }
+  .btn.ghost { background: #191920; border: 1px solid var(--line); }
+  .btn.ghost:hover:not(:disabled) { background: #22222b; border-color: var(--line-strong); }
+  .btn.small { padding: 6px 11px; font-size: .74rem; }
+  .btn svg { width: 14px; height: 14px; }
+  .btn-block { margin-top: 10px; }
+  .hint { font-size: .74rem; color: #85858f; margin-top: 8px; line-height: 1.55; }
+  .hint code { background: #1a1a21; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; color: #d9c8ff; }
+  .err { font-size: .76rem; font-weight: 500; }
+  .ok { font-size: .76rem; font-weight: 500; }
+  .progress-outer { height: 5px; background: #1a1a21; border: none; margin-top: 9px; }
+  .progress-inner { border-radius: 999px; }
+  .warn { color: var(--warn); font-size: .74rem; margin-top: 8px; font-weight: 500; }
+
+  /* caption style board */
+  .cap-styles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .cap-style {
+    position: relative; border: 1px solid var(--line); background: #14141a; border-radius: 8px;
+    padding: 17px 4px 8px; font-weight: 800; font-size: .58rem; text-transform: uppercase;
+    letter-spacing: .03em; color: #cfcfd8; text-shadow: 0 1px 2px #000; text-align: center;
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .cap-style:hover { border-color: var(--line-strong); color: #fff; }
+  .cap-style.active { border-color: var(--accent); background: rgba(139,92,246,.13); color: #fff; }
+
+  /* stage + preview */
+  .center { background: #060608; }
+  .stage { padding: 12px; }
+  #dropzone { border-radius: 12px; padding: 42px 26px; max-width: 480px; border-width: 1px; background: rgba(255,255,255,.012); }
+  #dropzone:hover, #dropzone.drag { background: rgba(139,92,246,.04); border-color: rgba(139,92,246,.6); transform: none; }
+  #dropzone h3 { font-size: 1rem; font-weight: 600; }
+  #dropzone p { font-size: .8rem; }
+  #playerCard { max-width: min(920px, 100%); }
+  #preview { border-radius: 8px; max-height: 100%; background: #000; }
+  .transport { flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .transport button { border-radius: 7px; padding: 6px 12px; font-size: .76rem; background: #14141a; font-weight: 500; }
+  #timeLabel { font-size: .74rem; }
+  .ai-toast { border-radius: 8px; background: #14141a; border-color: rgba(139,92,246,.4); padding: 7px 13px; }
+  .ai-toast .txt { font-size: .76rem; font-weight: 500; }
+
+  /* inspector */
+  .inspector { padding: 12px; background: #0b0b0f; width: var(--insp-w); }
+
+  /* timeline */
+  .timeline { background: #0b0b0f; height: var(--tl-h); }
+  .tl-toolbar { padding: 6px 12px; gap: 10px; }
+  .tl-toolbar .t { font-size: .64rem; letter-spacing: .1em; color: #75758a; }
+  .tl-zoom { max-width: 210px; }
+  .tl-zoom .z { font-size: .64rem; width: 42px; }
+  .tl-hint { font-size: .66rem; color: #6f6f7e; }
+  .tl-scroll { background: #09090d; }
+  #tlRuler { height: 26px; }
+  .track { border-top: 1px solid rgba(255,255,255,.045); }
+  .track .tlabel { background: rgba(9,9,13,.95); font-size: .56rem; letter-spacing: .09em; padding: 3px 8px; color: #6f6f7e; }
+  #trackVideo { height: 72px; }
+  #trackCaps { height: 40px; }
+  #trackSfx { height: 50px; }
+  #vidBlock { background: linear-gradient(180deg, rgba(139,92,246,.22), rgba(139,92,246,.08)); border-color: rgba(167,139,250,.38); }
+  .cut-overlay { background: repeating-linear-gradient(45deg, rgba(248,113,113,.28) 0 5px, rgba(248,113,113,.12) 5px 10px); border-color: rgba(248,113,113,.55); }
+  .clip-block { top: 4px; bottom: 4px; border-radius: 6px; background: linear-gradient(180deg, #463579, #332a5c); border-color: rgba(167,139,250,.55); font-size: .58rem; }
+  .clip-block:hover { box-shadow: 0 0 0 1px rgba(167,139,250,.7); }
+  .clip-block.active { box-shadow: 0 0 0 2px #c4b5fd; }
+  .cap-block { top: 5px; bottom: 5px; border-radius: 4px; background: rgba(59,130,246,.26); border-color: rgba(96,165,250,.45); }
+  .cap-block:hover { background: rgba(59,130,246,.45); }
+  .sfx-block { top: 5px; bottom: 5px; border-radius: 5px; font-size: .6rem; }
+  #tlPlayhead { width: 1.5px; background: #a78bfa; box-shadow: none; }
+  #tlPlayhead::before { left: -4px; border-width: 5px; border-top-color: #a78bfa; }
+  .tl-empty { font-size: .72rem; color: #5f5f70; }
+
+  /* clip cards */
+  .clip-card { background: #101014; border-radius: 10px; }
+  .clip-card .thumb img { aspect-ratio: 16 / 9; }
+  .clip-card .score { top: 6px; right: 6px; font-size: .64rem; padding: 2px 7px; border-radius: 5px; background: rgba(0,0,0,.74); backdrop-filter: blur(4px); }
+  .score.hi { background: rgba(16,185,129,.85); color: #fff; }
+  .score.mid { background: rgba(245,158,11,.85); color: #15151b; }
+  .score.lo { background: rgba(0,0,0,.7); color: #b9b9c6; }
+  .clip-card .body { padding: 10px 11px 11px; }
+  .clip-card .title { font-size: .8rem; font-weight: 600; }
+  .clip-card .hook { font-size: .71rem; color: #8f8f9c; }
+  .clip-card .times { font-size: .66rem; }
+  .clip-card .actions .btn { flex: 1; }
+  .clip-local { display: inline-block; margin-top: 6px; font-size: .6rem; letter-spacing: .04em; text-transform: uppercase; color: #a1a1ad; border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+
+  /* home */
+  .home { background: #08080b; background-image: none; }
+  .home-side { width: 216px; background: #0b0b0f; padding: 16px 12px; }
+  .home-side .logo { padding: 2px 8px 14px; }
+  .user-chip { background: #101014; border-color: var(--line); border-radius: 10px; padding: 9px 10px; }
+  .user-chip .av { background: #1d1d25; border: 1px solid rgba(139,92,246,.45); color: var(--accent-soft); font-weight: 700; }
+  .user-chip .nm { font-weight: 600; font-size: .82rem; }
+  .h-sec { font-size: .6rem; letter-spacing: .11em; margin: 16px 10px 4px; color: #6f6f7e; }
+  .hnav { font-weight: 500; font-size: .84rem; padding: 9px 10px; border-radius: 8px; gap: 9px; }
+  .hnav.active { background: rgba(139,92,246,.13); color: #eae5ff; box-shadow: inset 2px 0 0 var(--accent); }
+  .hnav .tag { display: none; }
+  .home-main { padding: 22px 26px 44px; }
+  .hv-title { font-size: 1.35rem; font-weight: 700; letter-spacing: -.02em; }
+  .hv-sub { font-size: .82rem; max-width: 680px; }
+  .hp-h { font-size: .66rem; letter-spacing: .11em; margin: 24px 0 10px; color: #75758a; }
+  .hp-banner {
+    background: #101014; border: 1px dashed rgba(255,255,255,.16); color: var(--text);
+    font-size: clamp(.95rem, 1.6vw, 1.05rem); font-weight: 600; letter-spacing: 0;
+    padding: 24px 22px; border-radius: 12px; box-shadow: none; justify-content: flex-start;
+  }
+  .hp-banner::after { display: none; }
+  .hp-banner:hover { background: #14141a; border-color: rgba(139,92,246,.65); transform: none; box-shadow: none; }
+  .hp-banner .plus { width: 38px; height: 38px; border-radius: 9px; background: rgba(139,92,246,.14); border: 1px solid rgba(139,92,246,.4); color: var(--accent-soft); }
+  .hp-banner .plus svg { width: 18px; height: 18px; }
+  .tool-card { background: #101014; border-radius: 10px; padding: 13px; gap: 6px; }
+  .tool-card:hover { background: #14141a; border-color: var(--line-strong); transform: none; }
+  .tool-card .ic { width: 30px; height: 30px; border-radius: 7px; }
+  .tool-card .t { font-size: .84rem; font-weight: 600; }
+  .tool-card .d { font-size: .73rem; }
+  .tool-card .pill { display: none; }
+  .big-tool { background: #101014; border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .big-tool:hover { transform: none; border-color: rgba(139,92,246,.5); box-shadow: none; background: #14141a; }
+  .big-tool .ic { width: 38px; height: 38px; border-radius: 9px; background: rgba(139,92,246,.14); border: 1px solid rgba(139,92,246,.35); color: var(--accent-soft); box-shadow: none; }
+  .big-tool .ic svg { width: 19px; height: 19px; }
+  .big-tool .t { font-size: .9rem; font-weight: 600; }
+  .big-tool .d { font-size: .75rem; }
+  .big-tool .go { font-size: .72rem; font-weight: 600; color: var(--accent-soft); }
+  .step { background: #101014; border-radius: 10px; padding: 13px; }
+  .step .n { width: 22px; height: 22px; border-radius: 6px; background: #1a1a22; border: 1px solid var(--line); color: #a1a1ad; font-size: .68rem; }
+  .step .t { font-size: .8rem; font-weight: 600; }
+  .step .d { font-size: .72rem; }
+  .ex-card { background: #101014; border-color: var(--line); border-radius: 12px; padding: 18px; }
+  .seg { border-radius: 8px; padding: 3px; }
+  .seg button { border-radius: 6px; font-size: .78rem; padding: 7px 13px; font-weight: 600; }
+  .seg button.active { background: #26262f; }
+
+  /* modals + toasts */
+  .modal { border-radius: 11px; background: #101014; padding: 18px; max-height: calc(100dvh - 40px); overflow-y: auto; }
+  #toastStack { top: 54px; right: 12px; max-width: 320px; }
+  .toast { border-radius: 8px; background: #14141a; font-weight: 500; font-size: .76rem; padding: 9px 12px; }
+  .proj-row { border-radius: 8px; padding: 9px 11px; }
+  .cap-row textarea { border-radius: 6px; background: #14141a; font-size: .78rem; }
+  .cap-row .t { font-size: .64rem; padding-top: 9px; }
+
+  /* width rescue — nothing may poke off-screen */
+  @media (max-width: 1200px) { :root { --rail-w: 180px; --insp-w: 248px; } }
+  @media (max-width: 1000px) {
+    :root { --rail-w: 168px; }
+    .top-mid .badge.blue { display: none; }
+    .home-main { padding: 18px 18px 40px; }
+  }
+  @media (max-width: 860px) {
+    .topbar { flex-wrap: wrap; row-gap: 6px; }
+    .mode-switch { order: 12; width: 100%; }
+    .mode-switch button { flex: 1; }
+    .top-mid { display: none; }
+    .mobile-only { display: inline-flex; }
+    .home-side { width: 64px; padding: 14px 6px; }
+    .home-side .logo { font-size: 0; padding: 2px 0 12px; overflow: hidden; }
+    .home-side .logo::after { content: 'MS'; font-size: .74rem; letter-spacing: .04em; }
+    .home-main { padding: 16px 14px 34px; }
+    .hp-banner { padding: 20px 16px; }
+    .big-tool { padding: 14px; }
+    .extract-grid { grid-template-columns: 1fr; }
+    .timeline { height: 224px; }
+    /* tools become a drawer so the stage keeps the whole phone width */
+    .left {
+      position: fixed; top: 0; bottom: 0; left: 0; width: min(88vw, 340px); z-index: 260;
+      transform: translateX(-102%); transition: transform .22s ease;
+      box-shadow: 24px 0 60px rgba(0,0,0,.65); border-right: 1px solid var(--line-strong);
+    }
+    .left.open { transform: none; }
+    .left .rail { flex-direction: row; flex-wrap: wrap; padding: 10px 44px 10px 10px; gap: 4px; }
+    .left .rail button { width: auto; flex: 1 1 auto; justify-content: center; }
+    .left .rail button span { display: inline; }
+    .left .rail button.active { box-shadow: inset 0 -2px 0 var(--accent); }
+    .left .rail .spacer { display: none; }
+    .left .panelwrap { padding-bottom: 26px; }
+    .left .rail .rail-close {
+      display: grid; place-items: center; position: absolute; top: 8px; right: 8px;
+      width: 28px; height: 28px; border-radius: 6px; background: #191920;
+      border: 1px solid var(--line); color: var(--dim); font-size: 15px; z-index: 3;
+    }
+    .rail-close:hover { color: var(--text); border-color: var(--line-strong); }
+  }
+  @media (max-width: 620px) {
+    .topbar { gap: 6px; padding: 7px 8px; }
+    .logo { font-size: .78rem; }
+    .topbar .btn { padding: 6px 9px; font-size: .72rem; }
+    .top-undo { display: none; }
+    .mode-switch { width: 100%; }
+    .mode-switch button { flex: 1; padding: 6px 8px; }
+    .stage { padding: 8px; }
+    #dropzone { padding: 30px 16px; }
+    .panelwrap { padding: 12px; }
+    .clip-card .actions { flex-direction: column; }
+    .timeline { height: 210px; }
+  }
 </style>
 </head>
 <body>
 
 <!-- ═══ HOME / MAIN MENU ═══ -->
+<div id="toastStack"></div>
+
 <div class="home" id="home">
   <aside class="home-side">
     <button class="logo" id="sideLogo">MIZVILLAN STUDIO</button>
@@ -468,6 +758,7 @@
     <button class="hnav" data-open="editor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20"/><path d="M8 4l2 5"/><path d="M14 4l2 5"/><path d="M10 13.5v3l3-1.5z" fill="currentColor" stroke="none"/></svg><span class="txt">video editor</span></button>
     <button class="hnav" data-open="editor" data-mode="clips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span class="txt">clip hunter</span><span class="tag">ai</span></button>
     <button class="hnav" data-open="editor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="txt">captions</span></button>
+    <button class="hnav" data-nav="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="txt">projects</span></button>
 
     <div class="foot">
       <div class="hint">nothing uploads anywhere — links get pulled to <code>your pc</code> by the studio server.</div>
@@ -511,6 +802,9 @@
           <span class="d">whisper writes every word, styled pink &amp; loud.</span>
         </button>
       </div>
+
+      <div class="hp-h" id="recentHead" hidden>recent projects</div>
+      <div class="hp-row" id="recentRow"></div>
 
       <div class="hp-h">extract from a link</div>
       <div class="extract-grid">
@@ -568,6 +862,18 @@
         <div class="ex-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><div><div class="t">audio = mp3 download</div><div class="d">converted with ffmpeg to 192kbps mp3 and dropped straight into your downloads.</div></div></div>
       </div>
     </div>
+
+    <!-- PROJECTS VIEW -->
+    <div class="home-view" id="hv-projects">
+      <h2 class="hv-title">your projects</h2>
+      <p class="hv-sub">every edit you save lives here — captions, dead-air cuts, sounds, clips and settings, all together. <b>the video file itself doesn't get saved</b> (way too big), so you'll re-pick it when you open a project.</p>
+      <div class="ex-card">
+        <button class="btn btn-block" id="saveProjBtn" style="margin-top:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>save current project</button>
+        <div class="hint" id="saveProjHint">saves to this browser's storage. nothing gets uploaded anywhere.</div>
+        <div class="proj-list" id="projList"></div>
+        <div class="proj-empty" id="projEmpty" hidden>no saved projects yet — make something and hit save.</div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -576,6 +882,7 @@
   <!-- ═══ TOP BAR ═══ -->
   <div class="topbar">
     <button class="logo" id="homeBtn" title="back to home">MIZVILLAN STUDIO</button>
+    <button class="btn ghost small mobile-only" id="toolsBtn" title="open the tool panel">tools</button>
     <div class="top-mid">
       <div class="badge" id="brainBadge">checking the ai brain...</div>
       <div class="badge blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>footage never leaves your pc</div>
@@ -583,6 +890,10 @@
     <div class="mode-switch">
       <button class="active" data-mode="long">long-form</button>
       <button data-mode="clips">clip hunter</button>
+    </div>
+    <div class="top-undo">
+      <button id="undoBtn" title="undo (ctrl+z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
+      <button id="redoBtn" title="redo (ctrl+shift+z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button>
     </div>
     <button class="btn ghost small" id="keysBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><circle cx="7" cy="15" r="3"/><path d="M10 15l7-7 4 4-2 2-2-2"/></svg>keys</button>
     <button class="btn small" id="topExportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>export</button>
@@ -610,6 +921,7 @@
     <!-- ═══ LEFT: RAIL + TOOL PANEL ═══ -->
     <div class="left">
       <div class="rail">
+        <button class="rail-close" id="drawerClose" aria-label="close tools" title="close">×</button>
         <button class="active" data-step="import"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>import</span></button>
         <button data-step="cuts" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.12 15.88"/><path d="M14.47 14.48L20 20"/><path d="M8.12 8.12L12 12"/></svg><span>auto-cut</span></button>
         <button data-step="caps" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>captions</span></button>
@@ -634,7 +946,8 @@
           <div class="card">
             <h4>media</h4>
             <button class="btn btn-block" id="pickBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>pick a video</button>
-            <div class="hint"><b>your long videos:</b> drop the file — 20-60 min works, cloud whisper transcribes fast. <b>shorts:</b> anything under 3 min goes full auto.</div>
+            <button class="btn ghost btn-block" id="autoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>auto edit — captions, cuts, clips</button>
+            <div class="hint"><b>long videos:</b> 20-60 min works, cloud whisper reads it in about a minute. <b>shorts:</b> anything under 3 min goes full auto. auto edit runs captions, dead-air cuts and the clip hunter in one go.</div>
             <div class="err" id="importErr" hidden></div>
           </div>
           <div class="card" id="fileInfo" hidden>
@@ -695,19 +1008,23 @@
             <h4>clip hunter</h4>
             <label>video type</label>
             <select id="huntStyle">
+              <option value="podcast or business talk with strong opinions">podcast / business talk</option>
+              <option value="trading or money talk with big claims">trading / money talk</option>
+              <option value="reaction or commentary">reaction / commentary</option>
               <option value="minecraft horror mod gameplay">minecraft horror / modded</option>
               <option value="gaming gameplay with friends">gaming with friends</option>
-              <option value="reaction or commentary">reaction / commentary</option>
               <option value="irl vlog or challenge">irl / vlog / challenge</option>
             </select>
             <label>how many clips</label>
             <select id="huntCount"><option>3</option><option selected>5</option><option>8</option><option>10</option></select>
             <label>clip length</label>
             <select id="huntLen">
-              <option value="15-30">15-30s — snappy</option>
-              <option value="20-60" selected>20-60s — shorts sweet spot</option>
-              <option value="30-90">30-90s — chunky</option>
+              <option value="20-45">20-45s — one punchline</option>
+              <option value="45-90" selected>45-90s — one full thought (tjr)</option>
+              <option value="60-150">60-150s — story with setup</option>
+              <option value="120-300">2-5 min — podcast chunk</option>
             </select>
+            <div class="hint">each clip starts on the hook line and ends on the payoff line. no cuts mid-sentence. no overlapping clips.</div>
             <button class="btn btn-block" id="huntBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>transcribe + hunt</button>
             <div class="progress-outer" id="huntProgress" hidden><div class="progress-inner" id="huntFill"></div></div>
             <div class="hint" id="huntStatus"></div>
@@ -726,12 +1043,19 @@
         <section class="panel" id="panel-export">
           <div class="card">
             <h4>export</h4>
-            <div id="exportClipNote" class="hint" hidden>exporting a <b>clip</b> — vertical, captions, zoom, automatic. use the export button on a clip card in the clip hunt tab.</div>
+            <div id="exportClipNote" class="hint" hidden>exporting a <b>clip</b> — 1080×1920, 30fps, burned captions. use the export button on a clip card, or on the timeline block.</div>
+            <label>export size</label>
+            <select id="exportRes">
+              <option value="1080" selected>1080p — sharpest</option>
+              <option value="720">720p — smoother on slow pcs</option>
+            </select>
+            <div class="hint">1080p keeps the most detail. 720p exports at a higher frame rate on slow pcs.</div>
             <div class="hint" id="fmtHint"></div>
             <button class="btn btn-block" id="renderBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>render it</button>
             <div class="progress-outer" id="renderProgress" hidden><div class="progress-inner" id="renderFill"></div></div>
             <div class="warn" id="renderWarn" hidden>realtime render — 60s video takes ~60s. keep the tab visible.</div>
             <div class="ok" id="renderDone" hidden></div>
+            <a class="btn ghost btn-block" id="downloadBtn" hidden>download</a>
           </div>
           <div class="card" id="titleCard" hidden>
             <h4>upload kit</h4>
@@ -749,7 +1073,7 @@
         <div id="dropzone">
           <div class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20"/><path d="M8 4l2 5"/><path d="M14 4l2 5"/><path d="M10 13.5v3l3-1.5z" fill="currentColor" stroke="none"/></svg></div>
           <h3>drop your video here</h3>
-          <p>the full minecraft video, a raw vod, a clip — whatever. nothing uploads anywhere.<br>or paste a <b>youtube link</b> on the left and let the clip hunter at it.</p>
+          <p>a full stream, a podcast, a raw vod or a short clip. nothing uploads anywhere.<br>or paste a <b>youtube link</b> on the left and let the clip hunter find the moments.</p>
         </div>
         <input type="file" id="fileInput" accept="video/*" hidden>
         <div id="playerCard">
@@ -768,10 +1092,27 @@
       <div class="card" id="inspLook">
         <h4>look &amp; feel</h4>
         <label>caption style</label>
-        <select id="styleSel">
-          <option value="classic">classic — clean white</option>
-          <option value="mizvillan" selected>mizvillan — pink/purple</option>
-          <option value="karaoke">karaoke — word pop-off</option>
+        <div class="cap-styles" id="capStyles">
+          <button class="cap-style active" data-capstyle="bold" title="white words, lilac active word">bold</button>
+          <button class="cap-style" data-capstyle="mizvillan" title="boxed white on purple glow">mizvillan</button>
+          <button class="cap-style" data-capstyle="karaoke" title="one word pops in green">karaoke</button>
+          <button class="cap-style" data-capstyle="clean" title="lowercase, outline only">clean</button>
+          <button class="cap-style" data-capstyle="boxed" title="dark bar, yellow active word">boxed</button>
+        </div>
+        <select id="styleSel" hidden>
+          <option value="bold" selected>bold</option>
+          <option value="mizvillan">mizvillan</option>
+          <option value="karaoke">karaoke</option>
+          <option value="clean">clean</option>
+          <option value="boxed">boxed</option>
+        </select>
+        <label>size — <span class="stat" id="capSizeLabel">100%</span></label>
+        <input type="range" id="capSize" min="70" max="140" step="5" value="100">
+        <label>position</label>
+        <select id="capPos">
+          <option value="bottom" selected>bottom — above app buttons</option>
+          <option value="middle">middle</option>
+          <option value="top">top — above the face</option>
         </select>
         <label class="check"><input type="checkbox" id="capsOn" checked> show captions on preview</label>
         <label class="check"><input type="checkbox" id="zoomOn" checked> slow punch-in zoom</label>
@@ -794,7 +1135,7 @@
       </div>
       <div class="card">
         <h4>how it works</h4>
-        <div class="hint" style="margin-top:0">1 · import your video<br>2 · auto-cut kills the dead air<br>3 · sfx chips hit where you drop them<br>4 · captions write themselves<br>5 · export — or let clip hunter pick the viral moments</div>
+        <div class="hint" style="margin-top:0">1 · import a video or a link<br>2 · auto edit writes captions, cuts dead air, hunts clips<br>3 · pick a caption style and size<br>4 · drop sounds on the timeline<br>5 · export 9:16, or export a clip card</div>
       </div>
     </div>
   </div>
@@ -849,8 +1190,8 @@ const state = {
   mode: 'long',
   file: null, duration: 0,
   mono: null, sampleRate: 0,
-  cuts: [], captions: [], segments: [], clips: [],
-  style: 'mizvillan',
+  cuts: [], captions: [], segments: [], words: [], clips: [],
+  style: 'bold', geminiModels: null,
   cloud: { groq: 0, gemini: 0 },
   apiBase: '',
   serverUp: false,
@@ -859,7 +1200,27 @@ const state = {
   sfxQueue: [], sfxCustom: [],
   renderWindow: null, previewStop: null,
   selectedSfx: null,
+  projectName: '',
+  exporting: false,
 };
+
+/* ── toast (top-right) ── */
+let toastTimer = null;
+function toast(msg, kind = 'ok', ms = 3000) {
+  const stack = $('toastStack');
+  if (!stack) return;
+  clearTimeout(toastTimer);
+  stack.innerHTML = ''; // one live toast at a time; re-entry cancels the old removal timer
+  const t = document.createElement('div');
+  t.className = 'toast ' + kind;
+  t.textContent = msg;
+  stack.appendChild(t);
+  toastTimer = setTimeout(() => {
+    t.style.transition = 'opacity .25s';
+    t.style.opacity = '0';
+    setTimeout(() => { if (t.parentNode) t.remove(); }, 260);
+  }, ms);
+}
 
 /* ── AI activity toast (what the ai is doing right now) ── */
 let aiToastTimer = null;
@@ -922,7 +1283,16 @@ function goStep(name) {
   document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
   $('panel-' + name)?.classList.add('active');
 }
-document.querySelectorAll('.rail button').forEach((b) => b.addEventListener('click', () => { if (!b.disabled) goStep(b.dataset.step); }));
+const leftCol = document.querySelector('.left');
+$('toolsBtn')?.addEventListener('click', () => leftCol?.classList.toggle('open'));
+$('toolsBtn')?.addEventListener('dblclick', () => leftCol?.classList.remove('open'));
+$('drawerClose')?.addEventListener('click', () => leftCol?.classList.remove('open'));
+document.querySelector('.center')?.addEventListener('pointerdown', () => leftCol?.classList.remove('open'));
+document.querySelectorAll('.rail button').forEach((b) => b.addEventListener('click', () => {
+  if (b.disabled) return;
+  goStep(b.dataset.step);
+  if (window.innerWidth <= 860) leftCol?.classList.remove('open');
+}));
 function enableStep(name) { const b = document.querySelector(`.rail button[data-step="${name}"]`); if (b) b.disabled = false; }
 
 document.querySelectorAll('.mode-switch button').forEach((m) => m.addEventListener('click', () => {
@@ -955,7 +1325,7 @@ async function loadFile(file) {
     err.textContent = 'bro that aint a video file 😭'; err.hidden = false; return;
   }
   state.file = file;
-  state.cuts = []; state.captions = []; state.segments = []; state.clips = []; state.sfxQueue = [];
+  state.cuts = []; state.captions = []; state.segments = []; state.words = []; state.clips = []; state.sfxQueue = [];
   deselectSfx();
   $('capEditCard').hidden = true; $('clipGrid').innerHTML = ''; $('titleCard').hidden = true;
   $('fileInfo').hidden = false;
@@ -997,6 +1367,7 @@ async function loadFile(file) {
   enableStep(state.mode === 'long' ? 'cuts' : 'clips');
   sizePreview();
   tlBuild();
+  buildThumbStrip();
   goStep(state.mode === 'long' ? 'cuts' : 'clips');
 }
 window.__studioLoadFile = loadFile;
@@ -1107,7 +1478,7 @@ async function ytPoll(id, ui = { fill: $('ytFill'), status: $('ytStatus') }) {
 const homeEl = $('home'), editorEl = $('editorApp');
 function showView(id) {
   document.querySelectorAll('.home-view').forEach((v) => v.classList.toggle('active', v.id === id));
-  const nav = id === 'hv-extract' ? 'extract' : 'home';
+  const nav = id === 'hv-projects' ? 'projects' : id === 'hv-extract' ? 'extract' : 'home';
   document.querySelectorAll('.hnav[data-nav]').forEach((b) => b.classList.toggle('active', b.dataset.nav === nav));
 }
 function openHome() { editorEl.hidden = true; homeEl.hidden = false; showView('hv-home'); }
@@ -1117,12 +1488,115 @@ function openEditor(mode) {
   sizePreview(); if (state.file) tlBuild();
   requestAnimationFrame(() => { sizePreview(); tlDrawRuler(); });
 }
+/* ── projects (localStorage — the video file itself is too big to store) ── */
+const PROJ_KEY = 'msv_studio_projects';
+function loadProjects() { try { return JSON.parse(localStorage.getItem(PROJ_KEY) || '[]') || []; } catch { return []; } }
+function saveProjects(list) { localStorage.setItem(PROJ_KEY, JSON.stringify(list)); }
+function projectPayload(name) {
+  return {
+    name, savedAt: Date.now(), mode: state.mode,
+    cuts: state.cuts, captions: state.captions, segments: state.segments, clips: state.clips,
+    sfxQueue: state.sfxQueue, style: state.style, duration: state.duration,
+    sourceName: state.file?.name || '',
+    settings: {
+      zoom: $('zoomOn')?.checked, capsOn: $('capsOn')?.checked, capsBurn: $('capsBurn')?.checked,
+      aspect: $('aspectSel')?.value, brain: $('brainSel')?.value,
+      huntStyle: $('huntStyle')?.value, huntCount: $('huntCount')?.value, huntLen: $('huntLen')?.value,
+      th: $('thRange')?.value, sl: $('slRange')?.value,
+      capSize: $('capSize')?.value, capPos: $('capPos')?.value, res: $('exportRes')?.value,
+    },
+  };
+}
+function saveProject() {
+  if (!state.file && !state.duration) { toast('load a video first, then save', 'err'); return; }
+  const list = loadProjects();
+  const name = state.projectName || (state.file?.name || 'untitled').replace(/\.[^.]+$/, '').slice(0, 40);
+  const p = projectPayload(name);
+  const at = list.findIndex((x) => x.name === name);
+  if (at >= 0) list[at] = p; else list.unshift(p);
+  saveProjects(list.slice(0, 24));
+  state.projectName = name;
+  renderProjects();
+  toast(`saved “${name}”`, 'ok');
+}
+function openProject(p) {
+  state.cuts = p.cuts || []; state.captions = p.captions || []; state.segments = p.segments || [];
+  state.clips = p.clips || []; state.sfxQueue = p.sfxQueue || []; state.style = p.style || 'mizvillan';
+  state.duration = p.duration || 0; state.projectName = p.name || '';
+  const s = p.settings || {};
+  if (s.zoom != null) $('zoomOn').checked = s.zoom;
+  if (s.capsOn != null) $('capsOn').checked = s.capsOn;
+  if (s.capsBurn != null) $('capsBurn').checked = s.capsBurn;
+  if (s.aspect) $('aspectSel').value = s.aspect;
+  if (s.brain) $('brainSel').value = s.brain;
+  if (s.huntStyle) $('huntStyle').value = s.huntStyle;
+  if (s.huntCount) $('huntCount').value = s.huntCount;
+  if (s.huntLen) $('huntLen').value = s.huntLen;
+  if (s.th) $('thRange').value = s.th;
+  if (s.sl) $('slRange').value = s.sl;
+  setCapStyle(p.style || 'bold');
+  if (s.capSize) { $('capSize').value = s.capSize; $('capSizeLabel').textContent = s.capSize + '%'; }
+  if (s.capPos) $('capPos').value = s.capPos;
+  if (s.res) $('exportRes').value = s.res;
+  if (p.mode === 'clips') document.querySelector('.mode-switch button[data-mode="clips"]')?.click();
+  undoStack.length = 0; redoStack.length = 0; refreshUndoBtns();
+  if (state.clips.length) { renderClips(); enableStep('export'); }
+  renderCutList(); renderCapEditor();
+  $('capEditCard').hidden = !state.captions.length;
+  $('cutStats').hidden = !state.cuts.length;
+  $('fileLabel').textContent = p.sourceName || 'pick the video file again';
+  $('loadedHint').textContent = `loaded “${p.name}” — re-pick the video file (${fmt(p.duration || 0)}) and you're back in business.`;
+  $('fileInfo').hidden = false;
+  openEditor(p.mode === 'clips' ? 'clips' : 'long');
+  renderProjects();
+  toast(`opened “${p.name}” — re-pick the video file`, 'info', 4200);
+}
+function renderProjects() {
+  const list = loadProjects(), box = $('projList');
+  box.innerHTML = '';
+  $('projEmpty').hidden = !!list.length;
+  for (const p of list) {
+    const row = document.createElement('div');
+    row.className = 'proj-row';
+    const when = new Date(p.savedAt || 0);
+    const nm = document.createElement('div');
+    nm.className = 'nm'; nm.textContent = p.name; nm.title = 'open this project';
+    const dt = document.createElement('div');
+    dt.className = 'dt';
+    dt.textContent = `${when.toLocaleDateString()} ${when.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    const x = document.createElement('button');
+    x.className = 'x'; x.textContent = '×'; x.title = 'delete';
+    x.addEventListener('click', () => {
+      saveProjects(loadProjects().filter((y) => y.name !== p.name));
+      renderProjects(); toast('deleted', 'info', 1400);
+    });
+    nm.addEventListener('click', () => openProject(p));
+    row.append(nm, dt, x); box.appendChild(row);
+  }
+  // recent projects on the home screen
+  const head = $('recentHead'), row2 = $('recentRow');
+  if (!list.length) { head.hidden = true; row2.innerHTML = ''; return; }
+  head.hidden = false; row2.innerHTML = '';
+  for (const p of list.slice(0, 3)) {
+    const b = document.createElement('button');
+    b.className = 'tool-card';
+    const when = new Date(p.savedAt || 0);
+    b.innerHTML = `<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+      <span class="t">${escapeHtml(p.name)}</span>
+      <span class="d">${(p.captions?.length || 0)} captions · ${(p.clips?.length || 0)} clips · ${(p.cuts?.length || 0)} cuts<br>${when.toLocaleDateString()}</span>`;
+    b.addEventListener('click', () => openProject(p));
+    row2.appendChild(b);
+  }
+}
+$('saveProjBtn').addEventListener('click', saveProject);
+renderProjects();
+
 $('homeBtn').addEventListener('click', openHome);
 $('sideLogo').addEventListener('click', openHome);
 document.querySelectorAll('[data-open="editor"]').forEach((b) =>
   b.addEventListener('click', () => openEditor(b.dataset.mode)));
 document.querySelectorAll('.hnav[data-nav]').forEach((b) =>
-  b.addEventListener('click', () => showView(b.dataset.nav === 'extract' ? 'hv-extract' : 'hv-home')));
+  b.addEventListener('click', () => showView('hv-' + (b.dataset.nav === 'extract' ? 'extract' : b.dataset.nav === 'projects' ? 'projects' : 'home'))));
 
 let exKind = 'video', exBusy = false;
 const EX_HINT = {
@@ -1189,7 +1663,11 @@ async function extractPull() {
 
 function sizePreview() {
   const ar = vid.videoWidth && vid.videoHeight ? vid.videoWidth / vid.videoHeight : 16 / 9;
-  const w = Math.min(previewCv.parentElement.clientWidth - 24, 820);
+  const holder = previewCv.parentElement;
+  const maxW = Math.max(240, Math.min(holder.clientWidth - 24, 920));
+  const maxH = Math.max(160, holder.clientHeight - 78);
+  let w = maxW;
+  if (w / ar > maxH) w = maxH * ar;
   previewCv.width = Math.round(w);
   previewCv.height = Math.round(w / ar);
 }
@@ -1240,7 +1718,14 @@ function syncPlayBtn() {
   btn.querySelector('span').textContent = play ? 'play' : 'pause';
 }
 vid.addEventListener('play', syncPlayBtn); vid.addEventListener('pause', syncPlayBtn);
-previewCv.addEventListener('click', () => { if (!armedSfx) $('playBtn').click(); });
+previewCv.addEventListener('click', (e) => {
+  if (armedSfx) {
+    const r = previewCv.getBoundingClientRect();
+    placeArmedSfx(Math.max(0, Math.min(state.duration, ((e.clientX - r.left) / r.width) * state.duration)));
+    return;
+  }
+  $('playBtn').click();
+});
 
 /* ══ TIMELINE ══ */
 const TL = { pps: 26 };
@@ -1336,6 +1821,75 @@ function tlBuild() {
     trackSfx.appendChild(b);
   });
   tlPlayheadPos();
+  drawWaveform();
+}
+
+/* audio waveform painted straight onto the video track block */
+let waveBuckets = null, waveRaf = 0, thumbStrip = null, thumbBuilding = false;
+async function buildThumbStrip() {
+  if (thumbBuilding || !state.duration || !state.file || state.exporting) return;
+  thumbBuilding = true;
+  try {
+    const out = [];
+    const n = Math.max(2, Math.min(64, Math.round(state.duration / 6)));
+    for (let i = 0; i < n; i++) {
+      if (!state.file) break;
+      const d = await grabFrame(((i + 0.5) / n) * state.duration);
+      if (d) out.push(d);
+    }
+    thumbStrip = out;
+    drawWaveform();
+  } finally { thumbBuilding = false; }
+}
+async function drawWaveform() {
+  cancelAnimationFrame(waveRaf);
+  waveRaf = requestAnimationFrame(async () => {
+    const vb = $('vidBlock');
+    const w = parseFloat(vb.style.width) || 0;
+    if ((!state.mono || !state.mono.length) && !(thumbStrip && thumbStrip.length)) return;
+    const n = Math.max(1, Math.min(4000, Math.floor(w / 2)));
+    if ((!waveBuckets || waveBuckets.n !== n) && state.mono && state.mono.length) {
+      const b = new Float32Array(n);
+      const step = state.mono.length / n;
+      for (let i = 0; i < n; i++) {
+        const a = Math.floor(i * step), z = Math.min(state.mono.length, Math.floor((i + 1) * step));
+        let pk = 0;
+        for (let j = a; j < z; j += 3) { const v = Math.abs(state.mono[j]); if (v > pk) pk = v; }
+        b[i] = pk;
+      }
+      waveBuckets = { n, b };
+    }
+    const cv = document.createElement('canvas');
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = w * dpr; cv.height = 74 * dpr;
+    cv.className = 'st-wave'; cv.style.width = w + 'px';
+    const c = cv.getContext('2d');
+    c.scale(dpr, dpr);
+    const old = vb.querySelector('.st-wave'); if (old) old.remove();
+    if (thumbStrip && thumbStrip.length) {
+      // preload once so the strip paints in one go instead of flashing per-frame
+      const imgs = await Promise.all(thumbStrip.map((src) => new Promise((res) => {
+        const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src;
+      })));
+      const good = imgs.filter(Boolean);
+      if (good.length) {
+        const tw = 74 * (9 / 16);
+        good.forEach((im, k) => c.drawImage(im, (k / good.length) * w, 0, tw, 74));
+      }
+    }
+    if (waveBuckets) {
+      c.fillStyle = 'rgba(0,0,0,.35)';
+      c.fillRect(0, 0, w, 74);
+      c.fillStyle = 'rgba(255,255,255,.55)';
+      for (let i = 0; i < waveBuckets.n; i++) {
+        const x = i * (w / waveBuckets.n);
+        const h = Math.min(52, waveBuckets.b[i] * 170);
+        if (h < 1) continue;
+        c.fillRect(x, 37 - h / 2, Math.max(1, w / waveBuckets.n - 1), h);
+      }
+    }
+    vb.appendChild(cv);
+  });
 }
 
 function tlPlayheadPos() {
@@ -1365,6 +1919,7 @@ tlRuler.addEventListener('pointerdown', (e) => {
 /* sfx drag on timeline */
 function startSfxDrag(e, i, chip) {
   e.preventDefault(); e.stopPropagation();
+  pushUndo(); // capture pre-drag state; the drag mutates sfxQueue directly
   selectSfx(i);
   const move = (ev) => {
     const r = tlInner.getBoundingClientRect();
@@ -1399,17 +1954,20 @@ $('inspSfxPos').addEventListener('input', () => {
   $('inspSfxTime').textContent = state.sfxQueue[i].t.toFixed(1) + 's';
   tlBuild();
 });
-$('inspSfxVol').addEventListener('input', () => {
+$('inspSfxVol').addEventListener('change', () => {
   const i = state.selectedSfx; if (i == null) return;
   state.sfxQueue[i].vol = +$('inspSfxVol').value / 100;
   $('inspSfxVolLabel').textContent = $('inspSfxVol').value + '%';
 });
+['inspSfxVol', 'inspSfxPos', 'thRange', 'slRange'].forEach((id) =>
+  $(id).addEventListener('change', pushUndo));
 $('inspSfxPlay').addEventListener('click', () => {
   const i = state.selectedSfx; if (i == null) return;
   playSfx(state.sfxQueue[i].id, state.sfxQueue[i].vol);
 });
 $('inspSfxDelete').addEventListener('click', () => {
   const i = state.selectedSfx; if (i == null) return;
+  pushUndo();
   state.sfxQueue.splice(i, 1);
   deselectSfx();
 });
@@ -1627,37 +2185,45 @@ $('trackVideo').addEventListener('click', (e) => {
   if (placeArmedSfx(Math.max(0, Math.min(state.duration, (e.clientX - r.left) / TL.pps)))) return;
   vid.currentTime = Math.max(0, Math.min(state.duration, (e.clientX - r.left) / TL.pps));
 });
-previewCv.addEventListener('click', (e) => {
-  if (!armedSfx) return;
-  const r = previewCv.getBoundingClientRect();
-  placeArmedSfx(((e.clientX - r.left) / r.width) * state.duration);
-}, true);
-
-/* ── transcription ── */
-$('styleSel').addEventListener('change', () => { state.style = $('styleSel').value; });
+/* ── transcription + caption styling ── */
+const CAP_STYLE_KEYS = ['bold', 'mizvillan', 'karaoke', 'clean', 'boxed'];
+function setCapStyle(v) {
+  state.style = CAP_STYLE_KEYS.includes(v) ? v : 'bold';
+  const sel = $('styleSel');
+  if (sel) sel.value = state.style;
+  document.querySelectorAll('.cap-style').forEach((b) => b.classList.toggle('active', b.dataset.capstyle === state.style));
+}
+document.querySelectorAll('.cap-style').forEach((b) => b.addEventListener('click', () => {
+  if (state.style === b.dataset.capstyle) return;
+  pushUndo();
+  setCapStyle(b.dataset.capstyle);
+}));
+$('styleSel').addEventListener('change', () => setCapStyle($('styleSel').value));
+$('capSize').addEventListener('input', () => { $('capSizeLabel').textContent = $('capSize').value + '%'; });
+$('capPos').addEventListener('change', () => pushUndo());
 
 $('transcribeBtn').addEventListener('click', async () => {
   const err = $('capsErr'), ok = $('capsOk');
   err.hidden = true; ok.hidden = true;
-  if (!state.mono) { err.textContent = 'no audio — re-import the clip'; err.hidden = false; return; }
+  if (!state.mono) { err.textContent = 'no audio in that file — try an mp4 or webm'; err.hidden = false; return; }
   const useCloud = $('brainSel').value === 'cloud' && (!!state.keys.groq || state.cloud.groq > 0);
   try {
     $('transcribeBtn').disabled = true;
     $('aiProgress').hidden = false; $('aiProgressFill').style.width = '2%';
-    setAI(useCloud ? 'cloud brain is listening to your whole video...' : 'browser brain loading...', 5);
-    let out;
-    if (useCloud) out = await cloudTranscribe();
-    else out = await browserTranscribe();
+    setAI(useCloud ? 'cloud whisper is listening to the whole video...' : 'browser whisper is loading...', 5);
+    const out = useCloud ? await cloudTranscribe() : await browserTranscribe();
     $('aiProgress').hidden = true;
-    if (!out.segments.length && !out.text) { setAI('couldnt hear any speech 🤔'); return; }
-    state.segments = out.segments;
-    state.captions = buildCaptionChunks(out.segments);
+    if (!out.segments.length && !out.text) { setAI('no speech found in that audio', 100); return; }
+    pushUndo();
+    state.segments = out.segments || [];
+    state.words = (out.words && out.words.length) ? out.words : wordsFromSegments(state.segments);
+    state.captions = buildCaptionChunks(state.segments, state.words);
     renderCapEditor();
-    $('capEditCard').hidden = false;
+    $('capEditCard').hidden = !state.captions.length;
     tlBuild();
-    ok.textContent = `✅ ${state.captions.length} caption chunks — edit any fumbles, they apply live`;
+    ok.textContent = `${state.captions.length} caption lines from ${state.words.length} timed words${useCloud ? '' : ' (browser brain)'} — edit any line, it applies live`;
     ok.hidden = false;
-    setAI(`captions done — ${state.captions.length} chunks ✅`, 100);
+    setAI(`captions ready — ${state.captions.length} lines`, 100);
     enableStep('export');
   } catch (e) {
     err.textContent = 'transcribe failed: ' + (e.message || e);
@@ -1709,7 +2275,23 @@ function closeKeys() { $('keysModal').hidden = true; }
 $('keysBtn').addEventListener('click', openKeys);
 $('keysClose').addEventListener('click', closeKeys);
 $('keysModal').addEventListener('click', (e) => { if (e.target === $('keysModal')) closeKeys(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeKeys(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeKeys();
+  if (editorEl.hidden) return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) return;
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); return; }
+  if (mod && e.key.toLowerCase() === 'y') { e.preventDefault(); doRedo(); return; }
+  if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); saveProject(); return; }
+  if (mod) return;
+  if (e.key === ' ') { e.preventDefault(); $('playBtn').click(); }
+  else if (e.key === 'Home') { e.preventDefault(); $('restartBtn').click(); }
+  else if (e.key === 'ArrowLeft') vid.currentTime = Math.max(0, vid.currentTime - 5);
+  else if (e.key === 'ArrowRight') vid.currentTime = Math.min(state.duration, vid.currentTime + 5);
+  else if (e.key === 'j' || e.key === 'J') vid.currentTime = Math.max(0, vid.currentTime - 10);
+  else if (e.key === 'l' || e.key === 'L') vid.currentTime = Math.min(state.duration, vid.currentTime + 10);
+});
 $('keysClear').addEventListener('click', () => {
   state.keys = {}; saveKeys({}); applyBrainBadge(); closeKeys();
 });
@@ -1720,32 +2302,177 @@ $('keysSave').addEventListener('click', () => {
   state.keys = k; saveKeys(k); applyBrainBadge(); closeKeys();
 });
 
+/* gemini model names rot fast. ask the api what is live, put flash models
+   the key can actually use at the front, and keep a hardcoded tail as backup. */
+async function geminiModelList(key) {
+  if (state.geminiModels) return state.geminiModels;
+  const wanted = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
+  let live = [];
+  try {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=' + encodeURIComponent(key), { signal: AbortSignal.timeout(9000) });
+    const d = await r.json().catch(() => ({}));
+    live = (d.models || [])
+      .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map((m) => String(m.name || '').replace(/^models\//, ''))
+      .filter((n) => /flash/.test(n) && !/(tts|live|image|audio|vision|thinking|embedding)/.test(n));
+  } catch { /* offline or bad key: fall through to the known names */ }
+  state.geminiModels = [...new Set([...wanted.filter((m) => live.includes(m)), ...live, ...wanted])];
+  return state.geminiModels;
+}
+
 async function directHighlights(transcript, style, maxClips, minLen, maxLen) {
   const k = state.keys.gemini;
-  if (!k) throw new Error('no gemini key saved — hit "keys" in the top bar first');
-  const prompt = 'You are a viral clip scout for a gaming YouTuber. Below are timestamped transcript segments of a video. Pick the best standalone moments as clips.\n'
-    + `Video type: ${style}\nNumber of clips: ${maxClips}\nClip length: ${minLen}-${maxLen} seconds.\n`
-    + 'Rules: each clip must be genuinely funny/scary/hype ON ITS OWN (no context needed), start at a segment boundary, prefer moments with reactions, jumpscares, fails, comebacks or big emotions. Score 1-10 on viral potential.\n'
-    + 'Reply with ONLY a JSON array like: [{"start":12.5,"end":47.2,"title":"3-6 word punchy title","hook":"why it slaps in 8 words","score":9}]\n\n'
-    + 'TRANSCRIPT SEGMENTS:\n' + transcript.slice(0, 120000);
-  let lastErr = 'no gemini models tried';
-  for (const m of ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-flash-latest', 'gemini-2.5-flash']) {
+  if (!k) throw new Error('no gemini key saved');
+  const prompt = [
+    'You are a senior short-form editor. Your clips run on pages like TJR Clips and other podcast / trading clip pages.',
+    'Read the timestamped transcript and pick the strongest moments that work alone in a vertical feed.',
+    '',
+    `Content type: ${style}`,
+    `Number of clips: ${maxClips}`,
+    `Each clip must run ${minLen} to ${maxLen} seconds.`,
+    '',
+    'Rules:',
+    '1. One complete thought per clip. Start on the hook line, never mid-sentence. End on the payoff sentence.',
+    '2. The clip must make sense with zero context.',
+    '3. Never overlap clips. Never repeat the same moment.',
+    '4. Prefer: strong opinion, money or number reveal, story with a turn, disagreement, confession, punchline, hard lesson.',
+    '5. Start and end exactly on one of the transcript segment boundaries. Use the given timestamps.',
+    '',
+    'Answer with JSON only, no markdown, no code fences:',
+    '{"clips":[{"start":12.4,"end":61.2,"title":"3-6 word title","hook":"why it stops the scroll","quote":"the strongest spoken line","score":9}]}',
+    '',
+    'TRANSCRIPT (seconds):',
+    transcript.slice(0, 150000),
+  ].join('\n');
+  let lastErr = 'no model answered';
+  for (const model of await geminiModelList(k)) {
     try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(k)}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.7 } }),
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(k)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(90000),
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.5, responseMimeType: 'application/json' },
+        }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) { lastErr = `${m}: ${data.error?.message || 'HTTP ' + res.status}`; continue; }
+      if (!res.ok) { lastErr = `${model}: ${data.error?.message || 'HTTP ' + res.status}`; continue; }
       const text = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('');
-      const mt = text.match(/\[[\s\S]*\]/);
-      if (!mt) { lastErr = `${m}: no json in reply`; continue; }
-      const clips = JSON.parse(mt[0]);
-      if (clips?.length) return clips;
-      lastErr = `${m}: empty clip list`;
-    } catch (e) { lastErr = `${m}: ${e.message || e}`; }
+      const clean = text.replace(/```json|```/g, '').trim();
+      let payload = null;
+      const obj = clean.match(/\{[\s\S]*\}/);
+      const arr = clean.match(/\[[\s\S]*\]/);
+      if (obj) { try { payload = JSON.parse(obj[0]); } catch {} }
+      if (!payload && arr) { try { payload = JSON.parse(arr[0]); } catch {} }
+      const clips = Array.isArray(payload) ? payload : payload?.clips;
+      if (Array.isArray(clips) && clips.length) return clips;
+      lastErr = `${model}: no clips in reply`;
+    } catch (e) { lastErr = `${model}: ${e.message || e}`; }
   }
   throw new Error(lastErr);
+}
+
+/* snap clip edges to transcript line edges, keep the length in range, drop
+   overlaps. the model is a hint, this is the contract. */
+function nearestEdge(list, value) {
+  let best = value, dist = Infinity;
+  for (const x of list) {
+    const d = Math.abs(x - value);
+    if (d < dist) { dist = d; best = x; }
+  }
+  return dist <= 3.5 ? best : value;
+}
+function normalizeClips(rawList, segments, minLen, maxLen, count) {
+  const starts = segments.map((s) => s.start).filter(isFinite).sort((a, b) => a - b);
+  const ends = segments.map((s) => s.end).filter(isFinite).sort((a, b) => a - b);
+  const dur = state.duration || (segments.length ? segments[segments.length - 1].end : 0);
+  const out = [];
+  for (const raw of rawList || []) {
+    let start = Number(raw.start), end = Number(raw.end);
+    if (!isFinite(start) || !isFinite(end)) continue;
+    start = Math.max(0, Math.min(start, Math.max(0, dur - 1)));
+    end = Math.max(start + 1, Math.min(end, dur || start + 1));
+    start = nearestEdge(starts, start);
+    end = nearestEdge(ends, end);
+    let len = end - start;
+    if (len < minLen) {
+      end = Math.min(dur || end + (minLen - len), end + (Math.min(maxLen, minLen) - len));
+      len = end - start;
+    }
+    if (len > maxLen) { end = start + maxLen; len = maxLen; }
+    if (len < Math.max(6, minLen * 0.5)) continue;
+    out.push({
+      start, end,
+      title: String(raw.title || 'clip').slice(0, 60),
+      hook: String(raw.hook || raw.quote || '').slice(0, 140),
+      quote: String(raw.quote || '').slice(0, 140),
+      score: Math.max(1, Math.min(10, Number(raw.score) || 7)),
+      local: !!raw.local,
+    });
+  }
+  out.sort((a, b) => b.score - a.score);
+  const picked = [];
+  for (const c of out) {
+    if (picked.length >= count) break;
+    if (picked.some((p) => c.start < p.end - 1 && c.end > p.start + 1)) continue;
+    picked.push(c);
+  }
+  return picked.sort((a, b) => a.start - b.start);
+}
+
+/* no key, no server, rate limited? still ship clips. this scans the transcript
+   for strong lines (money, numbers, opinions, questions) and cuts clean
+   windows that start on a hook and end on the end of a thought. */
+const HOOK_WORDS = /\b(never|always|secret|truth|nobody|everybody|actually|literally|money|dollar|million|thousand|percent|profit|loss|lost|won|fail|failed|biggest|best|worst|stupid|insane|crazy|listen|look|stop|start|hate|love|scared|rich|broke|free|wrong|right|why|how|remember|believe)\b/i;
+function lineScore(text) {
+  const s = String(text || '');
+  let n = 0;
+  if (HOOK_WORDS.test(s)) n += 2;
+  if (/\d/.test(s)) n += 1.5;
+  if (/[!?]/.test(s)) n += 1;
+  if (/\b(i|we|you|my)\b/i.test(s)) n += 1;
+  if (s.length > 25) n += 0.5;
+  if (/(um|uh|you know|like,)/i.test(s)) n -= 1;
+  return n;
+}
+function localHighlights(segments, style, count, minLen, maxLen) {
+  const lines = segments.filter((s) => String(s.text || '').trim().length > 2);
+  if (!lines.length) return [];
+  const target = Math.min(maxLen, Math.max(minLen, 55));
+  const cands = [];
+  for (let i = 0; i < lines.length; i++) {
+    const t0 = lines[i].start;
+    let j = i, score = 0;
+    while (j < lines.length && lines[j].end - t0 < target) { score += lineScore(lines[j].text); j++; }
+    if (j >= lines.length) continue;
+    const len = lines[j - 1].end - t0;
+    if (len < minLen * 0.75) continue;
+    const window = lines.slice(i, j);
+    const strongest = window.reduce((a, b) => (lineScore(b.text) > lineScore(a.text) ? b : a), window[0]);
+    cands.push({
+      start: t0,
+      end: Math.min(t0 + maxLen, lines[j - 1].end + 0.2),
+      score: Math.min(9.4, 5 + score / Math.max(3, window.length) + lineScore(strongest.text) * 0.25),
+      quote: String(strongest.text).trim().slice(0, 140),
+      local: true,
+    });
+  }
+  cands.sort((a, b) => b.score - a.score);
+  const picked = [];
+  for (const c of cands) {
+    if (picked.length >= count) break;
+    if (picked.some((p) => c.start < p.end - 1 && c.end > p.start + 1)) continue;
+    picked.push(c);
+  }
+  for (const c of picked) {
+    const said = lines.filter((s) => s.end > c.start && s.start < c.end).map((s) => s.text).join(' ');
+    let kws = keywordsFrom(c.quote);
+    if (kws.length < 2) kws = keywordsFrom(c.quote + ' ' + said);
+    c.title = kws.slice(0, 3).join(' ').replace(/\b\w/g, (m) => m.toUpperCase()) || 'best moment';
+    c.hook = c.quote.split(/[.!?]/)[0].trim().slice(0, 110) || 'strong moment';
+  }
+  return picked.sort((a, b) => a.start - b.start);
 }
 
 async function cloudTranscribe() {
@@ -1755,25 +2482,28 @@ async function cloudTranscribe() {
   const CHUNK = 600;
   const parts = [];
   for (let t = 0; t < dur; t += CHUNK) parts.push([t, Math.min(t + CHUNK, dur)]);
-  const segs = [];
+  const segs = [], words = [];
   let text = '';
   for (let i = 0; i < parts.length; i++) {
     const [a, b] = parts[i];
     const wav = encodeWav16k(a, b);
     setAI(parts.length > 1
-      ? `groq whisper is listening — part ${i + 1} of ${parts.length}...`
-      : 'sending audio to groq whisper-large...', 15 + (45 * i) / parts.length);
+      ? `cloud whisper is listening — part ${i + 1} of ${parts.length}...`
+      : 'sending audio to whisper-large-v3-turbo...', 15 + (45 * i) / parts.length);
     const data = await groqTranscribeOne(wav);
     if (data.text) text += (text ? ' ' : '') + data.text;
-    const chunk = (data.segments || [])
-      .map((s) => ({ start: s.start + a, end: s.end + a, text: s.text || '' }))
-      .filter((s) => s.end > s.start);
-    segs.push(...chunk);
+    for (const s of data.segments || []) {
+      if (s.end > s.start) segs.push({ start: s.start + a, end: s.end + a, text: s.text || '' });
+    }
+    for (const w of data.words || []) {
+      const word = String(w.word ?? w.text ?? '').trim();
+      if (word && w.end > w.start) words.push({ w: word, start: w.start + a, end: w.end + a });
+    }
   }
-  setAI('transcript received ✅', 60);
+  setAI('transcript received', 60);
   if (!segs.length && (text || '')) segs.push({ start: 0, end: dur, text });
   if (!text) text = segs.map((s) => s.text).join(' ').trim();
-  return { text, segments: segs };
+  return { text, segments: segs, words };
 }
 
 async function groqTranscribeOne(wav) {
@@ -1783,6 +2513,7 @@ async function groqTranscribeOne(wav) {
     fd.append('file', wav, 'audio.wav');
     fd.append('model', 'whisper-large-v3-turbo');
     fd.append('response_format', 'verbose_json');
+    fd.append('timestamp_granularities[]', 'word');
     fd.append('timestamp_granularities[]', 'segment');
     const r = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
       method: 'POST', headers: { Authorization: 'Bearer ' + state.keys.groq }, body: fd,
@@ -1820,24 +2551,69 @@ async function browserTranscribe() {
   return { text: out.text || '', segments: segs };
 }
 
-function buildCaptionChunks(segments) {
-  const pops = [];
-  for (const seg of segments) {
-    const a = seg.start, b = Math.max(seg.end, a + 0.2);
-    const words = String(seg.text).trim().split(/\s+/).filter(Boolean);
-    if (!words.length) continue;
-    const total = b - a;
-    const wsum = words.reduce((s, w) => s + w.length + 1, 0);
+/* ── captions: word timing → short lines that never overflow ──
+   cloud whisper gives real word timings. the browser brain only gives us
+   segment timings, so each word gets a slice of the segment by its length.
+   one code path, one caption model: {start,end,text,words[]}. */
+function wordsFromSegments(segments) {
+  const out = [];
+  for (const seg of segments || []) {
+    const raw = String(seg.text || '').trim();
+    if (!raw) continue;
+    const toks = raw.split(/\s+/).filter(Boolean);
+    const a = Math.max(0, Number(seg.start) || 0);
+    const b = Math.max(a + 0.18, Number(seg.end) || a + 0.5);
+    const weights = toks.map((t) => t.replace(/[^\p{L}\p{N}']/gu, '').length + 1.3);
+    const sum = weights.reduce((x, y) => x + y, 0) || 1;
     let acc = 0;
-    for (let i = 0; i < words.length; i += 3) {
-      const group = words.slice(i, i + 3);
-      const gStart = a + total * (acc / wsum);
-      acc += group.reduce((s, w) => s + w.length + 1, 0);
-      const gEnd = a + total * (acc / wsum);
-      pops.push({ start: gStart, end: Math.min(gEnd, b + 0.1), text: group.join(' ') });
+    for (let i = 0; i < toks.length; i++) {
+      const s = a + (b - a) * (acc / sum);
+      acc += weights[i];
+      const e = a + (b - a) * (acc / sum);
+      out.push({ w: toks[i], start: s, end: e });
     }
   }
-  return pops;
+  return out.filter((w) => w.end > w.start);
+}
+
+function buildCaptionChunks(segments, words) {
+  const list = (words && words.length) ? words : wordsFromSegments(segments);
+  const caps = [];
+  let cur = null;
+  const flush = (nextStart) => {
+    if (!cur || !cur.words.length) { cur = null; return; }
+    const last = cur.words[cur.words.length - 1];
+    const start = cur.words[0].start;
+    let end = nextStart != null ? Math.min(nextStart, last.end + 0.6) : last.end + 0.5;
+    if (!isFinite(end) || end <= start + 0.04) end = start + 0.1;
+    caps.push({ start, end, text: cur.words.map((w) => w.w).join(' '), words: cur.words.slice() });
+    cur = null;
+  };
+  for (const w of list) {
+    if (!isFinite(w.start) || !isFinite(w.end) || w.end <= w.start) continue;
+    if (!cur) cur = { words: [] };
+    const prev = cur.words[cur.words.length - 1];
+    const gap = prev ? w.start - prev.end : 0;
+    const tooLong = prev ? w.end - cur.words[0].start > 2.7 : false;
+    const chars = cur.words.reduce((n, x) => n + String(x.w).length + 1, 0) + String(w.w).length;
+    if (prev && (gap > 0.5 || tooLong || cur.words.length >= 4 || chars > 30)) flush(w.start);
+    if (!cur) cur = { words: [] };
+    cur.words.push(w);
+    if (/[.!?]$/.test(String(w.w)) && cur.words.length >= 2) flush(null);
+  }
+  flush(null);
+  // hold each line long enough to read, then stop any overlap
+  for (let i = 0; i < caps.length; i++) {
+    const hold = caps[i].start + 0.34;
+    const limit = caps[i + 1] ? caps[i + 1].start - 0.01 : Infinity;
+    if (caps[i].end < hold) caps[i].end = Math.min(hold, limit);
+  }
+  for (let i = 0; i < caps.length - 1; i++) {
+    if (caps[i].end > caps[i + 1].start - 0.02) {
+      caps[i].end = Math.max(caps[i].start + 0.1, caps[i + 1].start - 0.02);
+    }
+  }
+  return caps;
 }
 
 function renderCapEditor() {
@@ -1847,60 +2623,93 @@ function renderCapEditor() {
     row.className = 'cap-row';
     const ta = document.createElement('textarea');
     ta.value = cap.text; ta.rows = 1;
-    ta.addEventListener('input', () => { cap.text = ta.value; });
+    ta.addEventListener('input', () => {
+      cap.text = ta.value;
+      // keep the words in sync so the active-word highlight still lands
+      cap.words = wordsFromSegments([{ start: cap.start, end: cap.end, text: cap.text }]);
+    });
+    ta.addEventListener('focus', () => { vid.currentTime = cap.start; });
     row.innerHTML = `<div class="t">${cap.start.toFixed(1)}s</div>`;
     row.appendChild(ta);
     list.appendChild(row);
   });
 }
 
-/* ── clip hunter ── */
+/* ── clip hunter ──
+   the ai scout is the best picker, but it must never be the only path:
+   no key, no network, bad reply, all of it falls back to the local picker. */
 $('huntBtn').addEventListener('click', async () => {
   const err = $('huntErr'), ok = $('huntOk');
   err.hidden = true; ok.hidden = true;
-  if (!state.mono) { err.textContent = 'no audio — re-import the video'; err.hidden = false; return; }
+  if (!state.mono) { err.textContent = 'no audio in that file — try an mp4 or webm'; err.hidden = false; return; }
   try {
     $('huntBtn').disabled = true;
     $('huntProgress').hidden = false; $('huntFill').style.width = '2%';
     let segments = state.segments;
     if (!segments.length) {
-      if (state.keys.groq || state.cloud.groq > 0) {
-        setAI('cloud brain is watching your whole video...', 8);
-        segments = (await cloudTranscribe()).segments;
-      } else {
-        setAI('no cloud — browser brain reading everything (slow)...', 8);
-        segments = (await browserTranscribe()).segments;
-      }
+      const canCloud = !!state.keys.groq || state.cloud.groq > 0;
+      setAI(canCloud ? 'cloud whisper is reading the whole video...' : 'browser whisper is reading the whole video (slow)...', 8);
+      const out = canCloud ? await cloudTranscribe() : await browserTranscribe();
+      segments = out.segments || [];
+      state.words = (out.words && out.words.length) ? out.words : wordsFromSegments(segments);
       state.segments = segments;
+      $('huntFill').style.width = '38%';
     }
-    if (!segments.length) throw new Error('no speech found — the ai needs you TALKING to find moments');
+    if (!segments.length) throw new Error('no speech found — the clip hunter needs talking to find moments');
+    if (!state.words.length) state.words = wordsFromSegments(segments);
+    if (!state.captions.length) {
+      state.captions = buildCaptionChunks(segments, state.words);
+      renderCapEditor();
+      $('capEditCard').hidden = !state.captions.length;
+    }
     $('huntFill').style.width = '55%';
-    setAI(`transcript done (${segments.length} segments) — the clip scout is reading everything...`, 62);
+    setAI(`reading ${segments.length} transcript lines — looking for hooks and payoffs...`, 62);
     const [minLen, maxLen] = $('huntLen').value.split('-').map(Number);
-    const transcript = segments.map((s) => `${s.start.toFixed(1)}-${s.end.toFixed(1)}: ${s.text.trim()}`).join('\n');
-    let clips;
-    if (state.direct) {
-      clips = await directHighlights(transcript, $('huntStyle').value, +$('huntCount').value, minLen, maxLen);
-    } else {
-      if (!state.serverUp) throw new Error('no ai server — paste your gemini key via "keys" in the top bar to run the clip scout');
-      const res = await fetch(state.apiBase + '/api/highlights', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ transcript, style: $('huntStyle').value, maxClips: +$('huntCount').value, minLen, maxLen }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.clips?.length) throw new Error(data.error || 'the ai couldnt find clips');
-      clips = data.clips;
+    const count = +$('huntCount').value;
+    const style = $('huntStyle').value;
+    const transcript = segments
+      .map((s) => `[${Number(s.start).toFixed(1)} - ${Number(s.end).toFixed(1)}] ${String(s.text || '').trim()}`)
+      .join('\n');
+    let raw = null, brain = '';
+    try {
+      if (state.direct) {
+        raw = await directHighlights(transcript, style, count, minLen, maxLen);
+      } else if (state.serverUp) {
+        const res = await fetch(state.apiBase + '/api/highlights', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ transcript, style, maxClips: count, minLen, maxLen }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.clips?.length) throw new Error(data.error || 'the ai returned no clips');
+        raw = data.clips;
+      } else {
+        throw new Error('no ai key and no local server');
+      }
+      brain = 'ai scout';
+    } catch (e) {
+      brain = 'local picker';
+      console.warn('clip hunter fell back to the local picker:', e.message || e);
     }
+    if (!raw || !raw.length) raw = localHighlights(segments, style, count, minLen, maxLen);
+    const clips = normalizeClips(raw, segments, minLen, maxLen, count);
+    if (!clips.length) throw new Error('could not find a clean moment at that length — try a longer clip length');
+    pushUndo();
     state.clips = clips;
     $('huntFill').style.width = '100%';
     setTimeout(() => { $('huntProgress').hidden = true; $('huntFill').style.width = '0%'; }, 800);
-    ok.textContent = `🏆 ${state.clips.length} clips found — click one on the timeline or preview here, then export vertical`;
+    ok.textContent = `${state.clips.length} clip${state.clips.length === 1 ? '' : 's'}, ${minLen}-${maxLen}s each — ${brain}. open one, then export vertical.`;
     ok.hidden = false;
-    setAI(`${state.clips.length} viral clips found 🏆`, 100);
+    setAI(`${state.clips.length} clip${state.clips.length === 1 ? '' : 's'} found`, 100);
     renderClips();
     tlBuild();
     enableStep('export');
+    // the cards live under the form — show them instead of making people scroll
+    setTimeout(() => {
+      const wrap = document.querySelector('.panelwrap');
+      const grid = $('clipGrid');
+      if (wrap && grid) wrap.scrollTo({ top: Math.max(0, grid.offsetTop - 8), behavior: 'smooth' });
+    }, 120);
   } catch (e) {
     err.textContent = 'clip hunt failed: ' + (e.message || e);
     err.hidden = false; $('huntProgress').hidden = true; clearAI();
@@ -1910,6 +2719,51 @@ $('huntBtn').addEventListener('click', async () => {
 function scoreClass(s) { return s >= 8.5 ? 'hi' : s >= 7 ? 'mid' : 'lo'; }
 function escapeHtml(s) { const d = document.createElement('div'); d.textContent = String(s ?? ''); return d.innerHTML; }
 
+/* undo/redo — baseline snapshot + redo stack, classic editor pattern.
+   pushUndo() captures the state BEFORE a change, so always call it before
+   mutating state (snapshot-then-mutate, never mutate-then-snapshot). */
+const undoStack = [], redoStack = [];
+const UNDO_LIVE = /^(cuts|captions|clips|sfxQueue|style|duration)$/;
+function snapshot() {
+  const snap = {};
+  for (const k in state) if (UNDO_LIVE.test(k)) snap[k] = JSON.parse(JSON.stringify(state[k]));
+  return snap;
+}
+function applySnapshot(s) {
+  if (!s) return;
+  for (const k in s) state[k] = JSON.parse(JSON.stringify(s[k]));
+  renderCutList(); renderCapEditor(); renderClips();
+  setCapStyle(state.style || 'bold');
+  $('capEditCard').hidden = !state.captions.length;
+  $('titleCard').hidden = true;
+  deselectSfx(); tlBuild(); buildThumbStrip();
+}
+function pushUndo() {
+  undoStack.push(snapshot());
+  if (undoStack.length > 60) undoStack.shift();
+  redoStack.length = 0;
+  refreshUndoBtns();
+}
+function doUndo() {
+  if (!undoStack.length) return;
+  redoStack.push(snapshot());
+  applySnapshot(undoStack.pop());
+  refreshUndoBtns();
+  toast('undid that', 'info', 1400);
+}
+function doRedo() {
+  if (!redoStack.length) return;
+  undoStack.push(snapshot());
+  applySnapshot(redoStack.pop());
+  refreshUndoBtns();
+  toast('redone', 'info', 1400);
+}
+function refreshUndoBtns() {
+  $('undoBtn').disabled = !undoStack.length;
+  $('redoBtn').disabled = !redoStack.length;
+}
+$('undoBtn').addEventListener('click', doUndo);
+$('redoBtn').addEventListener('click', doRedo);
 function renderClips() {
   const grid = $('clipGrid'); grid.innerHTML = '';
   state.clips.forEach((clip, i) => {
@@ -1922,11 +2776,12 @@ function renderClips() {
       </div>
       <div class="body">
         <div class="title">${escapeHtml(clip.title || `clip ${i + 1}`)}</div>
-        <div class="hook">${escapeHtml(clip.hook || '')}</div>
+        <div class="hook">${escapeHtml(clip.hook || clip.quote || '')}</div>
         <div class="times">${fmt(clip.start)} → ${fmt(clip.end)} · ${(clip.end - clip.start).toFixed(0)}s</div>
+        ${clip.local ? '<div class="clip-local">local pick</div>' : ''}
         <div class="actions">
           <button class="btn small" data-preview>preview</button>
-          <button class="btn small ghost" data-export>export vertical</button>
+          <button class="btn small ghost" data-export>export</button>
         </div>
       </div>`;
     const img = card.querySelector('img');
@@ -1938,32 +2793,50 @@ function renderClips() {
   });
 }
 
-async function grabFrame(t) {
-  return new Promise((res) => {
+/* one seek at a time: parallel seeks used to steal each other's frames and
+   leave blank clip thumbnails. every grab waits for the one before it. */
+let seekChain = Promise.resolve();
+function grabFrame(t) {
+  // seeking during a render steals frames from the recorder
+  if (state.exporting) return Promise.resolve(null);
+  const run = () => new Promise((res) => {
     const wasPaused = vid.paused;
-    const onSeek = () => {
+    const done = (val) => {
       vid.removeEventListener('seeked', onSeek);
+      clearTimeout(timer);
+      res(val);
+    };
+    const onSeek = () => {
       const c = document.createElement('canvas');
-      c.width = 320; c.height = Math.round(320 * (vid.videoHeight / vid.videoWidth || 0.5625));
+      const vw = vid.videoWidth || 16, vh = vid.videoHeight || 9;
+      c.width = 320;
+      c.height = Math.round(320 * (vh / vw));
       c.getContext('2d').drawImage(vid, 0, 0, c.width, c.height);
       if (wasPaused) vid.pause();
-      res(c.toDataURL('image/jpeg', 0.7));
+      done(c.toDataURL('image/jpeg', 0.72));
     };
+    const timer = setTimeout(() => done(null), 5000);
     vid.addEventListener('seeked', onSeek);
-    vid.currentTime = Math.min(t, state.duration - 0.1);
-    setTimeout(() => { vid.removeEventListener('seeked', onSeek); res(null); }, 4000);
+    const target = Math.max(0, Math.min(t, (state.duration || 0) - 0.1));
+    if (Math.abs(vid.currentTime - target) < 0.04 && vid.readyState >= 2) { onSeek(); return; }
+    vid.currentTime = target;
   });
+  seekChain = seekChain.then(run, run);
+  return seekChain;
 }
 
 function previewClip(clip) {
-  vid.currentTime = clip.start;
   state.previewStop = clip.end;
   ensureAudioGraph();
   resetSfxPointer('preview');
+  vid.currentTime = inCut(clip.start) ? clip.start + 0.02 : clip.start;
   vid.play();
   syncPlayBtn();
   tlBuild();
-  document.querySelectorAll('.clip-block').forEach((b) => b.classList.remove('active'));
+  document.querySelectorAll('.clip-block').forEach((b) => {
+    const left = parseFloat(b.style.left) || 0;
+    b.classList.toggle('active', Math.abs(left - clip.start * TL.pps) < 2);
+  });
 }
 
 /* ── renderer core ── */
@@ -1979,7 +2852,157 @@ function activeCap(t) {
   return caps.find((c) => t >= c.start && t < c.end);
 }
 
+/* ── caption renderer ──
+   words are laid out once and measured, and the active word is coloured from
+   its own timestamp. if a line is wider than the safe area we shrink the font
+   before we cut anything. every style keeps text out of the app button zones. */
+const CAP_STYLES = {
+  bold:      { upper: true,  weight: 800, scale: 0.040, color: '#ffffff', active: '#c4b5fd', box: false, stroke: true,  family: "'Inter', system-ui, sans-serif" },
+  mizvillan: { upper: true,  weight: 900, scale: 0.042, color: '#ffffff', active: '#f0abfc', box: true,  stroke: false, family: "'Inter', system-ui, sans-serif" },
+  karaoke:   { upper: true,  weight: 900, scale: 0.043, color: '#ffffff', active: '#a3e635', box: false, stroke: true,  family: "'Inter', system-ui, sans-serif" },
+  clean:     { upper: false, weight: 700, scale: 0.035, color: '#ffffff', active: '#ffffff', box: false, stroke: true,  family: "'Inter', system-ui, sans-serif" },
+  boxed:     { upper: true,  weight: 800, scale: 0.038, color: '#ffffff', active: '#fbbf24', box: true,  stroke: false, family: "'Inter', system-ui, sans-serif" },
+};
+const capFont = (st, fs) => `${st.weight} ${Math.max(12, Math.round(fs))}px ${st.family}`;
+let bgCanvas = null;
+
+function capTokens(cap, st) {
+  const words = (cap.words && cap.words.length)
+    ? cap.words
+    : String(cap.text || '').trim().split(/\s+/).map((w) => ({ w, start: cap.start, end: cap.end }));
+  return words
+    .map((w) => ({ text: st.upper ? String(w.w).toUpperCase() : String(w.w), start: Number(w.start), end: Number(w.end) }))
+    .filter((w) => w.text);
+}
+
+function wrapTokens(ctx, tokens, maxW) {
+  const lines = [];
+  let cur = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const test = cur.concat(i);
+    const width = ctx.measureText(test.map((j) => tokens[j].text).join(' ')).width;
+    if (cur.length && width > maxW) { lines.push(cur); cur = [i]; } else cur = test;
+  }
+  if (cur.length) lines.push(cur);
+  return lines;
+}
+
+function drawCaptions(ctx, t, W, H, vertical) {
+  const caps = state.renderWindow?.caps || state.captions;
+  if (!caps || !caps.length) return;
+  const cap = caps.find((c) => t >= c.start - 0.02 && t < c.end + 0.05);
+  if (!cap) return;
+  const st = CAP_STYLES[state.style] || CAP_STYLES.bold;
+  const sizeMul = (+($('capSize')?.value || 100)) / 100;
+  const pos = $('capPos')?.value || 'bottom';
+  const tokens = capTokens(cap, st);
+  if (!tokens.length) return;
+  const maxW = W * (vertical ? 0.80 : 0.72);
+  let fs = (vertical ? H : W) * st.scale * sizeMul;
+  let lines = [];
+  for (let i = 0; i < 8; i++) {
+    ctx.font = capFont(st, fs);
+    lines = wrapTokens(ctx, tokens, maxW);
+    if (lines.length <= 2) break;
+    fs *= 0.9;
+  }
+  if (lines.length > 2) lines = lines.slice(0, 2);
+  let activeIdx = -1;
+  for (let i = 0; i < tokens.length; i++) if (t >= tokens[i].start - 0.04) activeIdx = i;
+  const lineH = fs * 1.16;
+  const padX = fs * 0.34;
+  const topPad = H * 0.12;
+  const bottomPad = H * (vertical ? 0.26 : 0.12);
+  const blockH = lines.length * lineH;
+  const top = pos === 'top' ? topPad
+    : pos === 'middle' ? (H - blockH) / 2
+    : H - bottomPad - blockH;
+  ctx.save();
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.miterLimit = 2;
+  lines.forEach((ids, li) => {
+    const lineText = ids.map((i) => tokens[i].text).join(' ');
+    const lineW = ctx.measureText(lineText).width;
+    const y = top + lineH * (li + 0.5);
+    let x = W / 2 - lineW / 2;
+    if (st.box) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(9,9,13,.74)';
+      roundRect(ctx, x - padX, y - lineH * 0.47, lineW + padX * 2, lineH * 0.94, fs * 0.2);
+      ctx.fill();
+      ctx.restore();
+    }
+    const space = ctx.measureText(' ').width;
+    for (const i of ids) {
+      const word = tokens[i].text;
+      const ww = ctx.measureText(word).width;
+      if (st.stroke) {
+        ctx.lineWidth = fs * 0.15;
+        ctx.strokeStyle = 'rgba(0,0,0,.92)';
+        ctx.strokeText(word, x, y);
+      }
+      ctx.fillStyle = (i === activeIdx && state.style !== 'clean') ? st.active : st.color;
+      ctx.fillText(word, x, y);
+      x += ww + space;
+    }
+  });
+  ctx.restore();
+}
+
 function drawFrame(ctx, W, H, t, showCaps) {
+  ctx.clearRect(0, 0, W, H);
+  const vw = vid.videoWidth || 16, vh = vid.videoHeight || 9;
+  const vertical = H > W;
+  ctx.save();
+  if ($('zoomOn')?.checked) {
+    const z = 1 + 0.04 * (0.5 + 0.5 * Math.sin(t * 0.45));
+    ctx.translate(W / 2, H / 2);
+    ctx.scale(z, z);
+    ctx.translate(-W / 2, -H / 2);
+  }
+  if (!vertical) {
+    ctx.drawImage(vid, 0, 0, W, H);
+  } else if (vh > vw * 1.02) {
+    // source is already vertical: fill the frame, no bars
+    const cover = Math.max(W / vw, H / vh);
+    ctx.drawImage(vid, (W - vw * cover) / 2, (H - vh * cover) / 2, vw * cover, vh * cover);
+  } else {
+    // wide source: soft fill behind a clean 16:9 band.
+    // a real blur filter costs ~200ms per 1080x1920 frame in software, which
+    // dropped exports to 4fps. drawing a tiny canvas upscaled looks the same
+    // and is about 20x faster.
+    const bg = bgCanvas || (bgCanvas = document.createElement('canvas'));
+    bg.width = 48;
+    bg.height = Math.max(1, Math.round(48 * H / W));
+    const bctx = bg.getContext('2d');
+    const bcover = Math.max(bg.width / vw, bg.height / vh);
+    bctx.drawImage(vid, (bg.width - vw * bcover) / 2, (bg.height - vh * bcover) / 2, vw * bcover, vh * bcover);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(bg, 0, 0, W, H);
+    ctx.fillStyle = 'rgba(0,0,0,.62)';
+    ctx.fillRect(0, 0, W, H);
+    const fit = Math.min(W / vw, (H * 0.56) / vh);
+    const dw = vw * fit, dh = vh * fit;
+    const dx = (W - dw) / 2, dy = H * 0.40 - dh / 2;
+    const r = Math.min(28, W * 0.03);
+    ctx.save();
+    roundRect(ctx, dx, dy, dw, dh, r);
+    ctx.clip();
+    ctx.drawImage(vid, dx, dy, dw, dh);
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,255,255,.08)';
+    ctx.lineWidth = 2;
+    roundRect(ctx, dx, dy, dw, dh, r);
+    ctx.stroke();
+  }
+  ctx.restore();
+  if (showCaps) drawCaptions(ctx, t, W, H, vertical);
+}
+
+/* v3 renderer kept for rollback; nothing calls it now */
+function drawFrameLegacy(ctx, W, H, t, showCaps) {
   ctx.clearRect(0, 0, W, H);
   const vw = vid.videoWidth || 16, vh = vid.videoHeight || 9;
   const vertical = H > W;
@@ -2083,17 +3106,42 @@ function pickMime() {
 
 /* ── long-form export ── */
 $('renderBtn').addEventListener('click', async () => {
-  if (!state.file || !state.duration) return;
+  if (!state.file || !state.duration || state.exporting) return;
+  state.exporting = true;
+  try {
+    await renderLong();
+  } catch (e) {
+    console.error('render:', e);
+    toast('render failed: ' + (e.message || e), 'err', 5000);
+  } finally {
+    state.exporting = false;
+    $('renderBtn').disabled = false;
+    $('renderProgress').hidden = true;
+    $('renderWarn').hidden = true;
+  }
+});
+
+async function renderLong() {
   const done = $('renderDone');
   done.hidden = true;
   const vertical = $('aspectSel').value === '9:16';
-  const W = vertical ? 1080 : 1280, H = vertical ? 1920 : 720;
+  const small = $('exportRes')?.value === '720';
+  const W = vertical ? (small ? 720 : 1080) : (small ? 854 : 1280);
+  const H = vertical ? (small ? 1280 : 1920) : (small ? 480 : 720);
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d');
   const { ac, toStream } = ensureAudioGraph();
   if (ac.state === 'suspended') await ac.resume();
-  const stream = cv.captureStream(30);
+  // manual frame capture: one recorded frame per drawn frame, no duplicates
+  let stream = cv.captureStream(0);
+  let vTrack = stream.getVideoTracks()[0];
+  const manualFrames = typeof vTrack?.requestFrame === 'function';
+  if (!manualFrames) {
+    stream.getTracks().forEach((t) => t.stop());
+    stream = cv.captureStream(30);
+    vTrack = stream.getVideoTracks()[0];
+  }
   toStream.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
   const { mime, ext } = pickMime();
   $('fmtHint').textContent = `exporting ${ext.toUpperCase()}${ext === 'webm' ? ' — youtube/tiktok eat it fine' : ' 🎉'}`;
@@ -2106,22 +3154,53 @@ $('renderBtn').addEventListener('click', async () => {
   await new Promise((r) => { vid.onseeked = r; setTimeout(r, 3000); });
   $('renderProgress').hidden = false; $('renderWarn').hidden = false;
   $('renderBtn').disabled = true;
-  rec.start(250);
   resetSfxPointer('longrender');
-  await vid.play();
+  await vid.play().catch(() => {});
+  if (vid.paused) {
+    setAI('press play once, then render again', 100);
+    $('renderProgress').hidden = true; $('renderWarn').hidden = true;
+    $('renderBtn').disabled = false;
+    return;
+  }
+  rec.start(250);
   syncPlayBtn();
+  let lastFrameAt = 0;
   await new Promise((res) => {
     const loop = () => {
+      const now = performance.now();
       const t = vid.currentTime;
       const jump = nextKeepStart(t);
-      if (jump !== null && jump < state.duration - 0.05) { vid.currentTime = jump; }
+      if (jump !== null && jump < state.duration - 0.05) {
+        // a seek freezes the picture for a moment. pause the recorder around
+        // the jump so those frozen frames never reach the file.
+        if (rec.state === 'recording') rec.pause();
+        let resumed = false;
+        const resume = () => {
+          if (resumed) return;
+          resumed = true;
+          vid.removeEventListener('seeked', resume);
+          if (rec.state === 'paused') rec.resume();
+          requestAnimationFrame(loop);
+        };
+        vid.addEventListener('seeked', resume);
+        vid.currentTime = jump;
+        setTimeout(resume, 1500);
+        return;
+      }
       if (state.sfxQueue.length) fireSfx(state.sfxQueue, t, 'longrender');
-      drawFrame(ctx, W, H, t, $('capsBurn').checked);
+      // 30fps is the export rate. drawing and capturing at 60 only floods the
+      // encoder and drops the real frame rate.
+      if (now - lastFrameAt >= 31) {
+        drawFrame(ctx, W, H, t, $('capsBurn').checked);
+        if (manualFrames) vTrack.requestFrame();
+        lastFrameAt = now;
+      }
       const pct = Math.min(99, (t / state.duration) * 100);
       $('renderFill').style.width = pct + '%';
       setAI('rendering your video...', pct);
       if (vid.ended || t >= state.duration - 0.06) return res();
-      if (!vid.paused) requestAnimationFrame(loop); else res();
+      if (vid.paused) { setTimeout(() => { if (!vid.paused) requestAnimationFrame(loop); else res(); }, 120); return; }
+      requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
   });
@@ -2141,22 +3220,44 @@ $('renderBtn').addEventListener('click', async () => {
   done.hidden = false;
   setAI('render complete ✅', 100);
   if (state.captions.length) { genUploadKit(); $('titleCard').hidden = false; }
-});
+}
 
 /* ── clip export ── */
 async function exportClip(clip, cardEl) {
+  if (state.exporting) { toast('one export at a time', 'info', 2000); return; }
+  state.exporting = true;
+  try {
+    await exportClipInner(clip, cardEl);
+  } catch (e) {
+    console.error('clip export:', e);
+    toast('clip export failed: ' + (e.message || e), 'err', 5000);
+  } finally {
+    state.exporting = false;
+    $('clipExportCard').hidden = true;
+  }
+}
+
+async function exportClipInner(clip, cardEl) {
   if (!state.file || !state.duration) return;
   const card = $('clipExportCard');
   const fill = $('clipExportFill');
   card.hidden = false;
   setAI('warming up the clip renderer...', 0);
-  const W = 1080, H = 1920;
+  const small = $('exportRes')?.value === '720';
+  const W = small ? 720 : 1080, H = small ? 1280 : 1920;
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d');
   const { ac, toStream } = ensureAudioGraph();
   if (ac.state === 'suspended') await ac.resume();
-  const stream = cv.captureStream(30);
+  let stream = cv.captureStream(0);
+  let vTrack = stream.getVideoTracks()[0];
+  const manualFrames = typeof vTrack?.requestFrame === 'function';
+  if (!manualFrames) {
+    stream.getTracks().forEach((t) => t.stop());
+    stream = cv.captureStream(30);
+    vTrack = stream.getVideoTracks()[0];
+  }
   toStream.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
   const { mime, ext } = pickMime();
   const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 9_000_000 });
@@ -2169,9 +3270,17 @@ async function exportClip(clip, cardEl) {
   state.renderWindow = { start: clip.start, end: clip.end, offset: clip.start, caps: clipCaps };
   vid.currentTime = clip.start;
   await new Promise((r) => { vid.onseeked = r; setTimeout(r, 3000); });
-  rec.start(250);
   resetSfxPointer('cliprender');
-  await vid.play();
+  await vid.play().catch(() => {});
+  if (vid.paused) {
+    // playback was blocked — never hand back a 0 byte file
+    setAI('press play once, then export again', 100);
+    state.renderWindow = null;
+    card.hidden = true;
+    document.querySelectorAll('.clip-block').forEach((b) => b.classList.remove('active'));
+    return;
+  }
+  rec.start(250);
   const dur = clip.end - clip.start;
   const clipSfx = state.sfxQueue
     .filter((fx) => fx.t >= clip.start && fx.t < clip.end)
@@ -2179,16 +3288,41 @@ async function exportClip(clip, cardEl) {
     .sort((a, b) => a.t - b.t);
   setAI(`rendering "${clip.title || 'clip'}" — ${dur.toFixed(0)}s of cooking...`, 5);
   document.querySelectorAll('.clip-block').forEach((b) => b.classList.add('active'));
+  let lastFrameAt = 0;
   await new Promise((res) => {
     const loop = () => {
+      const now = performance.now();
       const t = vid.currentTime;
+      const cut = state.cuts.find((c) => t >= c.start - 0.02 && t < c.end - 0.02);
+      if (cut) {
+        if (rec.state === 'recording') rec.pause();
+        let resumed = false;
+        const resume = () => {
+          if (resumed) return;
+          resumed = true;
+          vid.removeEventListener('seeked', resume);
+          if (rec.state === 'paused') rec.resume();
+          requestAnimationFrame(loop);
+        };
+        vid.addEventListener('seeked', resume);
+        vid.currentTime = Math.min(cut.end + 0.001, clip.end);
+        setTimeout(resume, 1500);
+        return;
+      }
       if (clipSfx.length) fireSfx(clipSfx, t - clip.start, 'cliprender');
-      drawFrame(ctx, W, H, t - clip.start, true);
+      if (now - lastFrameAt >= 31) {
+        drawFrame(ctx, W, H, t - clip.start, true);
+        if (manualFrames) vTrack.requestFrame();
+        lastFrameAt = now;
+      }
       const pct = Math.min(99, ((t - clip.start) / dur) * 100);
       fill.style.width = pct + '%';
       setAI(`rendering clip...`, pct);
       if (t >= clip.end - 0.05 || vid.ended) return res();
-      if (!vid.paused) requestAnimationFrame(loop); else res();
+      // play() can resolve a beat before the element actually rolls. stopping
+      // here produced empty files, so wait for it instead of giving up.
+      if (vid.paused) { setTimeout(() => { if (!vid.paused) requestAnimationFrame(loop); else res(); }, 120); return; }
+      requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
   });
@@ -2270,14 +3404,65 @@ function genUploadKit(forcedKws) {
 }
 $('genTitlesBtn')?.addEventListener('click', () => genUploadKit());
 
+/* ── auto edit: captions, dead-air cuts and clips in one click ── */
+$('autoBtn').addEventListener('click', async () => {
+  if (!state.mono) { toast('load a video with audio first', 'err'); return; }
+  const btn = $('autoBtn');
+  btn.disabled = true;
+  try {
+    if (!state.segments.length) {
+      const canCloud = !!state.keys.groq || state.cloud.groq > 0;
+      setAI(canCloud ? 'auto edit — reading the audio...' : 'auto edit — browser brain reading the audio...', 5);
+      const out = canCloud ? await cloudTranscribe() : await browserTranscribe();
+      state.segments = out.segments || [];
+      state.words = (out.words && out.words.length) ? out.words : wordsFromSegments(state.segments);
+      state.captions = buildCaptionChunks(state.segments, state.words);
+      renderCapEditor();
+      $('capEditCard').hidden = !state.captions.length;
+    }
+    state.cuts = findSilences();
+    renderCutList();
+    tlBuild();
+    if (state.cuts.length) {
+      const saved = state.cuts.reduce((s, c) => s + (c.end - c.start), 0);
+      $('cutStats').textContent = `${state.cuts.length} dead-air zones — ${saved.toFixed(1)}s getting cut`;
+      $('cutStats').hidden = false;
+    }
+    if (!state.segments.length) {
+      toast(`captions and cuts done — no speech to hunt clips`, 'info', 4200);
+      return;
+    }
+    setAI('auto edit — hunting clips...', 65);
+    $('huntBtn').click();
+    toast(`auto edit done — ${state.captions.length} caption lines`, 'ok', 4200);
+  } catch (e) {
+    toast('auto edit stopped: ' + (e.message || e), 'err', 5000);
+    clearAI();
+  } finally { btn.disabled = false; }
+});
+
 function fmt(s) {
   s = Math.max(0, s || 0);
   const m = Math.floor(s / 60), ss = Math.floor(s % 60);
   return `${m}:${String(ss).padStart(2, '0')}`;
 }
 
+/* never let one bad promise leave the editor silent */
+window.addEventListener('unhandledrejection', (e) => {
+  console.error('studio promise:', e.reason);
+});
+
 // debug handle (same-origin only)
-window.MSV = { state, encodeWav16k, applyBrainBadge, cloudTranscribe, directHighlights, loadKeys, saveKeys };
+window.MSV = {
+  state, encodeWav16k, applyBrainBadge, cloudTranscribe, directHighlights, loadKeys, saveKeys,
+  // projects + undo/redo
+  saveProject, openProject, loadProjects, saveProjects, renderProjects,
+  pushUndo, doUndo, doRedo, undoStack, redoStack, toast, drawWaveform,
+  // caption + clip engines (used by the checks)
+  wordsFromSegments, buildCaptionChunks, drawCaptions, localHighlights, normalizeClips,
+  renderClips, exportClip, drawFrame, setCapStyle,
+};
+window.__studioDebug.globals = window.MSV;
 
 // no-file timeline state
 tlBuild();
